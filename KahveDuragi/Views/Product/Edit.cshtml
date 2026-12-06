@@ -1,0 +1,28 @@
+﻿@model KahveDuragi.Models.ViewModels.ProductFormViewModel
+@{
+    ViewData["Title"] = $"Düzenle: {Model.Name}";
+}
+
+<p class="small">
+    @Html.ActionLink("← Ürün yönetimine dön", "Index", "Product", null, new { @class = "muted" })
+</p>
+
+<div class="page-head">
+    <span class="eyebrow">Güncelleme işlemi</span>
+    <h1>@Model.Name</h1>
+    <p>Yaptığınız değişiklik kaydedildiği anda veritabanında ve menüde güncellenir.</p>
+</div>
+
+<div class="panel" style="max-width:760px;">
+    @using (Html.BeginForm("Edit", "Product", FormMethod.Post, new { novalidate = "novalidate" }))
+    {
+        @* PARTIAL VIEW — Create sayfasındaki ile aynı form alanları *@
+        @await Html.PartialAsync("_ProductForm", Model)
+
+        <div class="btn-row mt-2">
+            <button type="submit" class="btn btn--accent btn--lg">Değişiklikleri Kaydet</button>
+            @Html.ActionLink("Vazgeç", "Index", "Product", null, new { @class = "btn btn--ghost btn--lg" })
+            @Html.ActionLink("Sil", "Delete", "Product", new { id = Model.Id }, new { @class = "btn btn--danger btn--lg" })
+        </div>
+    }
+</div>

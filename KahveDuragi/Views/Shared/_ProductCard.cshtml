@@ -1,0 +1,72 @@
+﻿@model KahveDuragi.Models.Product
+@*
+    PARTIAL VIEW 1 — Ürün kartı
+    ---------------------------------------------------------------------------
+    Üç farklı yerde kullanılır:
+      1) Views/Menu/Index.cshtml                              (menü listesi)
+      2) Views/Menu/Detail.cshtml                             (benzer ürünler)
+      3) Views/Shared/Components/PopularProducts/Default.cshtml (ViewComponent içinde)
+
+    Model'i çağıran sayfadan aldığı ve kendi veri sorgusu olmadığı için
+    ViewComponent değil PartialView olarak yazılmıştır.
+*@
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<article class="card product-card">
+
+    <a class="product-media"
+       href="@Url.Action("Detail", "Menu", new { id = Model.Id })"
+       aria-label="@Model.Name ürün detayı">
+
+        @* Alt katman: her zaman duran çizim. Fotoğraf yüklenemezse bu görünür. *@
+        <img class="product-illus"
+             src="@ProductIllustrations.PathFor(Model.Illustration)"
+             alt="" aria-hidden="true" loading="lazy" />
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            @* Üst katman: varsa gerçek fotoğraf. Bağlantı kırıksa kendini kaldırır. *@
+            <img class="product-photo"
+                 src="@Model.ImageUrl" alt="@Model.Name" loading="lazy"
+                 onerror="this.remove()" />
+        }
+
+        @if (!Model.IsAvailable)
+        {
+            <span class="product-flag">Tükendi</span>
+        }
+    </a>
+
+    <div class="product-body">
+        <h3 class="product-name">@Model.Name</h3>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="product-desc">@Model.Description</p>
+        }
+
+        <span class="product-meta">~@Model.PrepMinutes dk hazırlanır</span>
+
+        <div class="product-foot">
+            <span class="price">@Model.Price.ToPrice()</span>
+
+            @if (Model.IsAvailable)
+            {
+                using (Html.BeginForm("Add", "Cart", FormMethod.Post, new { @class = "inline-form" }))
+                {
+                    @Html.Hidden("productId", Model.Id)
+                    @Html.Hidden("quantity", 1)
+                    @Html.Hidden("returnUrl", returnUrl)
+                    <button type="submit" class="btn btn--accent btn--sm">Sepete Ekle</button>
+                }
+            }
+            else
+            {
+                <span class="small muted">Satışta değil</span>
+            }
+        </div>
+    </div>
+
+</article>

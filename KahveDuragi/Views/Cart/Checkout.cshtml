@@ -1,0 +1,154 @@
+﻿@model KahveDuragi.Models.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Siparişi Tamamla";
+}
+
+@*
+    ===========================================================================
+    SİPARİŞ FORMU
+    ---------------------------------------------------------------------------
+    Bu sayfadaki bütün form elemanları HtmlHelpers ile üretilmiştir:
+        Html.BeginForm, Html.LabelFor, Html.TextBoxFor, Html.TextAreaFor,
+        Html.DropDownListFor, Html.RadioButtonFor, Html.ValidationMessageFor,
+        Html.ValidationSummary
+    TagHelper sözdizimi (input etiketinde asp-for niteliği) KULLANILMAMIŞTIR.
+
+    Buradan girilen veriler veritabanına kaydedilir ve BAŞKA SAYFALARDA görünür:
+        - Order/Kitchen  -> mutfak ekranı (ad, masa, not, ürünler)
+        - Order/Track    -> müşterinin sipariş takip ekranı
+    ===========================================================================
+*@
+
+<div class="page-head">
+    <span class="eyebrow">Adım 2 / 2</span>
+    <h1>Siparişi Tamamla</h1>
+    <p>Siparişiniz onaylandıktan sonra mutfak ekranına anında düşer.</p>
+</div>
+
+@using (Html.BeginForm("Checkout", "Cart", FormMethod.Post, new { novalidate = "novalidate" }))
+{
+    @* Html.BeginForm, POST formlarına antiforgery token'ı kendisi ekler. *@
+
+    @Html.ValidationSummary(false, "Lütfen aşağıdaki alanları kontrol edin:")
+
+    <div class="checkout-layout">
+
+        <div class="panel">
+            <h2>İletişim ve masa bilgisi</h2>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    @Html.LabelFor(m => m.CustomerName)
+                    @Html.TextBoxFor(m => m.CustomerName, new
+                    {
+                        @class = "input",
+                        placeholder = "Örn. Elif Yılmaz",
+                        autocomplete = "name"
+                    })
+                    @Html.ValidationMessageFor(m => m.CustomerName)
+                </div>
+
+                <div class="field">
+                    @Html.LabelFor(m => m.CustomerPhone)
+                    @Html.TextBoxFor(m => m.CustomerPhone, new
+                    {
+                        @class = "input",
+                        placeholder = "05xx xxx xx xx",
+                        autocomplete = "tel",
+                        inputmode = "tel"
+                    })
+                    @Html.ValidationMessageFor(m => m.CustomerPhone)
+                    <span class="hint">Siparişiniz hazır olduğunda haber vermek için.</span>
+                </div>
+
+                <div class="field field--span2">
+                    <span class="label">@Html.DisplayNameFor(m => m.Type)</span>
+
+                    <div class="choice-group">
+                        <label class="choice" for="type-masada">
+                            @Html.RadioButtonFor(m => m.Type, OrderType.Masada, new { id = "type-masada" })
+                            <span>🪑 Masada servis</span>
+                        </label>
+
+                        <label class="choice" for="type-gelal">
+                            @Html.RadioButtonFor(m => m.Type, OrderType.GelAl, new { id = "type-gelal" })
+                            <span>🥡 Gel-Al (kasadan teslim)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field field--span2">
+                    @Html.LabelFor(m => m.CafeTableId)
+                    @Html.DropDownListFor(m => m.CafeTableId, Model.TableOptions,
+                        "— Masanızı seçin —", new { @class = "select" })
+                    @Html.ValidationMessageFor(m => m.CafeTableId)
+                    <span class="hint">QR kodu okuttuysanız masanız otomatik seçilidir. Gel-Al siparişte boş bırakabilirsiniz.</span>
+                </div>
+
+                <div class="field field--span2">
+                    <span class="label">@Html.DisplayNameFor(m => m.PaymentMethod)</span>
+
+                    <div class="choice-group">
+                        <label class="choice" for="pay-online">
+                            @Html.RadioButtonFor(m => m.PaymentMethod, PaymentMethod.OnlineKart, new { id = "pay-online" })
+                            <span>💳 Online kart ile öde</span>
+                        </label>
+
+                        <label class="choice" for="pay-cash">
+                            @Html.RadioButtonFor(m => m.PaymentMethod, PaymentMethod.Kasada, new { id = "pay-cash" })
+                            <span>🧾 Kasada öde</span>
+                        </label>
+                    </div>
+                    <span class="hint">Online ödeme altyapısı (iyzico / Stripe) ilerleyen haftada entegre edilecektir.</span>
+                </div>
+
+                <div class="field field--span2">
+                    @Html.LabelFor(m => m.Note)
+                    @Html.TextAreaFor(m => m.Note, new
+                    {
+                        @class = "textarea",
+                        placeholder = "Örn. Latte'nin sütü az olsun, tatlı sıcak gelsin…",
+                        rows = 3
+                    })
+                    @Html.ValidationMessageFor(m => m.Note)
+                    <span class="hint">Bu not mutfak ekranında görünür.</span>
+                </div>
+
+            </div>
+        </div>
+
+        <aside class="panel">
+            <h2>Sipariş özeti</h2>
+
+            <div class="totals">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="totals-row">
+                        <span>
+                            <span class="order-qty">@item.Quantity×</span>
+                            @item.Name
+                        </span>
+                        <span class="nowrap">@item.LineTotal.ToPrice()</span>
+                    </div>
+                }
+
+                <div class="totals-row totals-row--grand">
+                    <span>Toplam</span>
+                    <span>@Model.Total.ToPrice()</span>
+                </div>
+            </div>
+
+            <p class="mt-2">
+                <button type="submit" class="btn btn--accent btn--block btn--lg">
+                    Siparişi Onayla
+                </button>
+            </p>
+
+            <p class="center small">
+                @Html.ActionLink("Sepete dön", "Index", "Cart", null, new { @class = "muted" })
+            </p>
+        </aside>
+
+    </div>
+}

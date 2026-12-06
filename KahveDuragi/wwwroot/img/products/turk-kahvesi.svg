@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><ellipse cx="60" cy="103" rx="30" ry="5" fill="#2B1D16" opacity=".10"/>
+<ellipse cx="118" cy="100" rx="20" ry="4" fill="#2B1D16" opacity=".08"/>
+<!-- cezve -->
+<path d="M104 62h28l-4 34a4 4 0 0 1-4 4h-12a4 4 0 0 1-4-4z" fill="#C0844E"/>
+<path d="M104 62h28l-1 8h-26z" fill="#A3673A"/>
+<path d="M132 66h18a3 3 0 0 1 0 6h-18z" fill="#6B4A33"/>
+<path d="M101 58h34l-3 6h-28z" fill="#D59A62"/>
+<!-- fincan -->
+<path d="M36 68h48l-4 26a8 8 0 0 1-8 7H48a8 8 0 0 1-8-7z" fill="#FFFFFF"/>
+<path d="M36 68h48l-1 7H37z" fill="#F1E5D7"/>
+<ellipse cx="60" cy="68" rx="24" ry="6" fill="#3B2A20"/>
+<ellipse cx="60" cy="67" rx="18" ry="4" fill="#5A3A26"/>
+<path d="M84 74c10 0 10 16 0 16" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="60" cy="100" rx="32" ry="6" fill="#F1E5D7"/>
+<!-- buhar -->
+<path d="M52 50c0-6 6-6 6-12M68 48c0-6 6-6 6-12" fill="none" stroke="#C0844E" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>

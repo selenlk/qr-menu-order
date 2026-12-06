@@ -1,0 +1,27 @@
+﻿@model KahveDuragi.Models.ViewModels.ProductFormViewModel
+@{
+    ViewData["Title"] = "Yeni Ürün Ekle";
+}
+
+<p class="small">
+    @Html.ActionLink("← Ürün yönetimine dön", "Index", "Product", null, new { @class = "muted" })
+</p>
+
+<div class="page-head">
+    <span class="eyebrow">Ekleme işlemi</span>
+    <h1>Yeni Ürün Ekle</h1>
+    <p>Kaydettiğinizde ürün veritabanına eklenir ve menü sayfasında anında görünür.</p>
+</div>
+
+<div class="panel" style="max-width:760px;">
+    @using (Html.BeginForm("Create", "Product", FormMethod.Post, new { novalidate = "novalidate" }))
+    {
+        @* PARTIAL VIEW — form alanları (Edit sayfasında da aynı partial kullanılıyor) *@
+        @await Html.PartialAsync("_ProductForm", Model)
+
+        <div class="btn-row mt-2">
+            <button type="submit" class="btn btn--accent btn--lg">Ürünü Kaydet</button>
+            @Html.ActionLink("Vazgeç", "Index", "Product", null, new { @class = "btn btn--ghost btn--lg" })
+        </div>
+    }
+</div>

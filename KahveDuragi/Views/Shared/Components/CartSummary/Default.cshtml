@@ -1,0 +1,33 @@
+﻿@model KahveDuragi.Models.ViewModels.CartSummaryViewModel
+@*
+    CartSummary ViewComponent'inin görünümü.
+    _Layout.cshtml içinde çağrıldığı için sitenin her sayfasında görünür.
+*@
+
+<div class="summary">
+
+    @if (!string.IsNullOrWhiteSpace(Model.TableLabel))
+    {
+        <span class="table-pill" title="QR kod ile bu masaya bağlandınız">
+            <span aria-hidden="true">📍</span>
+            @Model.TableLabel
+        </span>
+    }
+
+    @if (Model.HasItems)
+    {
+        <a class="cart-pill" href="@Url.Action("Index", "Cart")">
+            <span aria-hidden="true">🛒</span>
+            <span class="cart-count">@Model.ItemCount</span>
+            <span>@Model.Total.ToPrice()</span>
+        </a>
+    }
+    else
+    {
+        <a class="cart-pill cart-pill--empty" href="@Url.Action("Index", "Cart")">
+            <span aria-hidden="true">🛒</span>
+            <span>Sepet boş</span>
+        </a>
+    }
+
+</div>

@@ -1,0 +1,191 @@
+﻿@model KahveDuragi.Models.ViewModels.KitchenViewModel
+@{
+    ViewData["Title"] = "Mutfak Ekranı";
+}
+
+<div class="page-head flex-between">
+    <div>
+        <span class="eyebrow">İşletme paneli</span>
+        <h1 class="mb-0">Mutfak Ekranı</h1>
+        <p>Masalardan gelen siparişler buraya düşer. Durumu değiştirdiğinizde müşteri takip ekranında da güncellenir.</p>
+    </div>
+
+    <label class="switch no-print">
+        <input type="checkbox" id="autoRefresh" />
+        <span>10 saniyede bir otomatik yenile</span>
+    </label>
+</div>
+
+@* ------------------------------- Sayaçlar -------------------------------- *@
+<div class="stat-row">
+    <div class="stat">
+        <div class="stat-label">Beklemede</div>
+        <div class="stat-value">@Model.WaitingCount</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Hazırlanıyor</div>
+        <div class="stat-value">@Model.PreparingCount</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Hazır</div>
+        <div class="stat-value">@Model.ReadyCount</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Aktif tutar</div>
+        <div class="stat-value">@Model.ActiveTotal.ToPrice()</div>
+    </div>
+</div>
+
+@* ----------------------------- Aktif siparişler --------------------------- *@
+@if (!Model.ActiveOrders.Any())
+{
+    <div class="empty">
+        <div class="empty-emoji" aria-hidden="true">🍽️</div>
+        <h3>Bekleyen sipariş yok</h3>
+        <p>Yeni bir sipariş geldiğinde burada görünecek.</p>
+    </div>
+}
+else
+{
+    <div class="order-grid">
+        @foreach (var order in Model.ActiveOrders)
+        {
+            @* Kartın sol kenar rengi duruma göre: bkz. DisplayExtensions.ToCardClass *@
+            <article class="@order.Status.ToCardClass()">
+
+                <div class="order-head">
+                    <div>
+                        <div class="order-no">#@order.Id</div>
+                        <div class="small muted">
+                            @order.LocationText &middot; @order.CreatedAt.ToString("HH:mm")
+                        </div>
+                    </div>
+
+                    @* PARTIAL VIEW — durum etiketi (Track sayfasında da kullanılıyor) *@
+                    @await Html.PartialAsync("_OrderStatusBadge", order.Status)
+                </div>
+
+                <div class="small">
+                    <strong>@order.CustomerName</strong>
+                    @if (!string.IsNullOrWhiteSpace(order.CustomerPhone))
+                    {
+                        <span class="muted"> &middot; @order.CustomerPhone</span>
+                    }
+                </div>
+
+                <ul class="order-items">
+                    @foreach (var item in order.Items)
+                    {
+                        <li>
+                            <span>
+                                <span class="order-qty">@item.Quantity×</span>
+                                @item.ProductName
+                            </span>
+                            <span class="nowrap muted">@item.LineTotal.ToPrice()</span>
+                        </li>
+                    }
+                </ul>
+
+                @if (!string.IsNullOrWhiteSpace(order.Note))
+                {
+                    <div class="order-note">
+                        <strong>Not:</strong> @order.Note
+                    </div>
+                }
+
+                <div class="order-foot">
+                    <div>
+                        <div class="price">@order.Total.ToPrice()</div>
+                        <span class="badge @(order.PaymentStatus == PaymentStatus.Odendi ? "badge--paid" : "badge--unpaid")">
+                            @order.PaymentMethod.ToLabel() &middot; @order.PaymentStatus.ToLabel()
+                        </span>
+                    </div>
+
+                    <div class="btn-row no-print">
+                        @* ---- Durum güncelleme (GÜNCELLEME işlemi, canlı veritabanında) ---- *@
+                        @if (order.Status == OrderStatus.Beklemede)
+                        {
+                            using (Html.BeginForm("UpdateStatus", "Order", FormMethod.Post, new { @class = "inline-form" }))
+                            {
+                                @Html.Hidden("id", order.Id)
+                                @Html.Hidden("status", (int)OrderStatus.Hazirlaniyor)
+                                <button type="submit" class="btn btn--primary btn--sm">Hazırlamaya başla</button>
+                            }
+                        }
+                        else if (order.Status == OrderStatus.Hazirlaniyor)
+                        {
+                            using (Html.BeginForm("UpdateStatus", "Order", FormMethod.Post, new { @class = "inline-form" }))
+                            {
+                                @Html.Hidden("id", order.Id)
+                                @Html.Hidden("status", (int)OrderStatus.Hazir)
+                                <button type="submit" class="btn btn--primary btn--sm">Hazır</button>
+                            }
+                        }
+                        else if (order.Status == OrderStatus.Hazir)
+                        {
+                            using (Html.BeginForm("UpdateStatus", "Order", FormMethod.Post, new { @class = "inline-form" }))
+                            {
+                                @Html.Hidden("id", order.Id)
+                                @Html.Hidden("status", (int)OrderStatus.TeslimEdildi)
+                                <button type="submit" class="btn btn--primary btn--sm">Teslim edildi</button>
+                            }
+                        }
+
+                        @if (order.Status != OrderStatus.Hazir)
+                        {
+                            using (Html.BeginForm("UpdateStatus", "Order", FormMethod.Post,
+                                   new { @class = "inline-form", data_confirm = "#" + order.Id + " numaralı siparişi iptal etmek istiyor musunuz?" }))
+                            {
+                                @Html.Hidden("id", order.Id)
+                                @Html.Hidden("status", (int)OrderStatus.IptalEdildi)
+                                <button type="submit" class="btn btn--ghost btn--sm">İptal</button>
+                            }
+                        }
+
+                        @Html.ActionLink("Takip", "Track", "Order", new { id = order.Id },
+                            new { @class = "btn btn--ghost btn--sm" })
+                    </div>
+                </div>
+
+            </article>
+        }
+    </div>
+}
+
+@* --------------------------- Son kapanan siparişler ---------------------- *@
+@if (Model.RecentlyClosedOrders.Any())
+{
+    <section class="panel mt-3">
+        <h2>Son kapanan siparişler</h2>
+
+        <div class="table-scroll">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Müşteri</th>
+                        <th>Konum</th>
+                        <th>Ürün</th>
+                        <th>Saat</th>
+                        <th class="num">Tutar</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentlyClosedOrders)
+                    {
+                        <tr>
+                            <td>#@order.Id</td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.LocationText</td>
+                            <td>@order.Items.Sum(i => i.Quantity) adet</td>
+                            <td>@order.CreatedAt.ToString("dd.MM HH:mm")</td>
+                            <td class="num">@order.Total.ToPrice()</td>
+                            <td>@await Html.PartialAsync("_OrderStatusBadge", order.Status)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

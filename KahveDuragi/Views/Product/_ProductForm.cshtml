@@ -1,0 +1,134 @@
+﻿@model KahveDuragi.Models.ViewModels.ProductFormViewModel
+@*
+    PARTIAL VIEW 3 — Ürün formu alanları
+    ---------------------------------------------------------------------------
+    İki farklı sayfada kullanılır:
+      1) Views/Product/Create.cshtml  (EKLEME)
+      2) Views/Product/Edit.cshtml    (GÜNCELLEME)
+
+    Aynı alanları iki kez yazmak yerine partial view olarak tutuyoruz; böylece
+    bir alan eklendiğinde her iki sayfa birlikte güncellenir.
+
+    Bütün form elemanları HtmlHelpers ile oluşturulmuştur.
+*@
+
+@Html.ValidationSummary(false, "Lütfen aşağıdaki alanları kontrol edin:")
+
+@* Düzenleme modunda Id'yi formda taşımamız gerekiyor *@
+@if (Model.IsEdit)
+{
+    @Html.HiddenFor(m => m.Id)
+}
+
+<div class="form-grid">
+
+    <div class="field field--span2">
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name, new { @class = "input", placeholder = "Örn. Filtre Kahve" })
+        @Html.ValidationMessageFor(m => m.Name)
+    </div>
+
+    <div class="field field--span2">
+        @Html.LabelFor(m => m.Description)
+        @Html.TextAreaFor(m => m.Description, new
+        {
+            @class = "textarea",
+            rows = 3,
+            placeholder = "Menüde ürünün altında görünecek kısa açıklama."
+        })
+        @Html.ValidationMessageFor(m => m.Description)
+    </div>
+
+    <div class="field">
+        @Html.LabelFor(m => m.Price)
+        @Html.TextBoxFor(m => m.Price, "{0:0.##}", new
+        {
+            @class = "input",
+            type = "text",
+            inputmode = "decimal",
+            placeholder = "75,50"
+        })
+        @Html.ValidationMessageFor(m => m.Price)
+        <span class="hint">Ondalık ayırıcı olarak virgül kullanın (örn. 75,50).</span>
+    </div>
+
+    <div class="field">
+        @Html.LabelFor(m => m.CategoryId)
+        @Html.DropDownListFor(m => m.CategoryId, Model.CategoryOptions,
+            "— Kategori seçin —", new { @class = "select" })
+        @Html.ValidationMessageFor(m => m.CategoryId)
+    </div>
+
+    <div class="field">
+        @Html.LabelFor(m => m.PrepMinutes)
+        @Html.TextBoxFor(m => m.PrepMinutes, new
+        {
+            @class = "input",
+            type = "number",
+            min = "0",
+            max = "120",
+            step = "1"
+        })
+        @Html.ValidationMessageFor(m => m.PrepMinutes)
+    </div>
+
+    <div class="field">
+        @Html.LabelFor(m => m.Emoji)
+        @Html.TextBoxFor(m => m.Emoji, new { @class = "input", placeholder = "☕", maxlength = "10" })
+        @Html.ValidationMessageFor(m => m.Emoji)
+        <span class="hint">Sepet ve liste satırlarında kullanılır.</span>
+    </div>
+
+    <div class="field field--span2">
+        @Html.LabelFor(m => m.Illustration)
+        <div class="illus-picker">
+            <img id="illusPreview"
+                 class="illus-preview"
+                 src="@ProductIllustrations.PathFor(Model.Illustration)"
+                 alt="Seçili çizimin önizlemesi" />
+            <div>
+                @Html.DropDownListFor(m => m.Illustration, Model.IllustrationOptions,
+                    new { @class = "select", id = "Illustration", data_illus_base = "/img/products/" })
+                @Html.ValidationMessageFor(m => m.Illustration)
+                <span class="hint">Ürünün fotoğrafı yoksa kartta bu çizim görünür. Seçince yandaki önizleme değişir.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="field field--span2">
+        @Html.LabelFor(m => m.ImageUrl)
+        @Html.TextBoxFor(m => m.ImageUrl, new
+        {
+            @class = "input",
+            type = "url",
+            placeholder = "https://ornek.com/kahve.jpg"
+        })
+        @Html.ValidationMessageFor(m => m.ImageUrl)
+        <span class="hint">
+            Gerçek fotoğraf kullanmak isterseniz buraya bağlantısını yapıştırın; çizimin yerine o görünür.
+            Bağlantı çalışmazsa otomatik olarak çizime geri dönülür.
+        </span>
+    </div>
+
+    <div class="field">
+        @Html.LabelFor(m => m.SortOrder)
+        @Html.TextBoxFor(m => m.SortOrder, new
+        {
+            @class = "input",
+            type = "number",
+            step = "1"
+        })
+        @Html.ValidationMessageFor(m => m.SortOrder)
+        <span class="hint">Küçük sayı menüde daha üstte görünür.</span>
+    </div>
+
+    <div class="field">
+        <span class="label">Satış durumu</span>
+        <label class="choice" for="IsAvailable">
+            @Html.CheckBoxFor(m => m.IsAvailable, new { id = "IsAvailable" })
+            <span>Bu ürün satışta</span>
+        </label>
+        @Html.ValidationMessageFor(m => m.IsAvailable)
+    </div>
+
+</div>

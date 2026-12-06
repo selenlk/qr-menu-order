@@ -1,0 +1,124 @@
+﻿@model List<KahveDuragi.Models.ViewModels.CartItem>
+@{
+    ViewData["Title"] = "Sepetim";
+    var total = Model.Sum(i => i.LineTotal);
+    var count = Model.Sum(i => i.Quantity);
+}
+
+<div class="page-head">
+    <span class="eyebrow">Adım 1 / 2</span>
+    <h1>Sepetim</h1>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <div class="empty-emoji" aria-hidden="true">🛒</div>
+        <h3>Sepetiniz boş</h3>
+        <p>Menüden bir şeyler ekleyin; kahveniz birkaç dakika içinde hazır olur.</p>
+        <p class="mt-2">
+            @Html.ActionLink("Menüye git", "Index", "Menu", null, new { @class = "btn btn--primary" })
+        </p>
+    </div>
+}
+else
+{
+    <div class="cart-layout">
+
+        <div class="panel">
+            <div class="panel-title">
+                <h2>@count ürün</h2>
+
+                @using (Html.BeginForm("Clear", "Cart", FormMethod.Post,
+                        new { @class = "inline-form", data_confirm = "Sepeti tamamen boşaltmak istiyor musunuz?" }))
+                {
+                    <button type="submit" class="btn btn--ghost btn--sm">Sepeti boşalt</button>
+                }
+            </div>
+
+            @foreach (var item in Model)
+            {
+                <div class="cart-line">
+                    <div class="cart-line-emoji" aria-hidden="true">
+                        <span>@(string.IsNullOrWhiteSpace(item.Emoji) ? "☕" : item.Emoji)</span>
+                    </div>
+
+                    <div class="cart-line-info">
+                        <div class="cart-line-name">
+                            @Html.ActionLink(item.Name, "Detail", "Menu", new { id = item.ProductId }, null)
+                        </div>
+                        <div class="small muted">@item.UnitPrice.ToPrice() / adet</div>
+                    </div>
+
+                    @* Adet güncelleme formu *@
+                    @using (Html.BeginForm("UpdateQuantity", "Cart", FormMethod.Post, new { @class = "qty" }))
+                    {
+                        @Html.Hidden("productId", item.ProductId)
+
+                        <label class="sr-only" for="qty-@item.ProductId">@item.Name adet</label>
+                        @Html.TextBox("quantity", item.Quantity, new
+                        {
+                            @class = "input",
+                            id = "qty-" + item.ProductId,
+                            type = "number",
+                            min = "0",
+                            max = "50",
+                            step = "1",
+                            data_autosubmit = "true",
+                            aria_label = "Adet"
+                        })
+                        <button type="submit" class="btn btn--ghost btn--sm">Güncelle</button>
+                    }
+
+                    <div class="price nowrap">@item.LineTotal.ToPrice()</div>
+
+                    @* Satırı kaldırma formu *@
+                    @using (Html.BeginForm("Remove", "Cart", FormMethod.Post, new { @class = "inline-form" }))
+                    {
+                        @Html.Hidden("productId", item.ProductId)
+                        <button type="submit" class="btn btn--ghost btn--sm" title="Sepetten çıkar">✕</button>
+                    }
+                </div>
+            }
+        </div>
+
+        <aside class="panel">
+            <h2>Özet</h2>
+
+            <div class="totals">
+                <div class="totals-row">
+                    <span class="muted">Ürün adedi</span>
+                    <span>@count</span>
+                </div>
+                <div class="totals-row">
+                    <span class="muted">Ara toplam</span>
+                    <span>@total.ToPrice()</span>
+                </div>
+                <div class="totals-row">
+                    <span class="muted">Servis ücreti</span>
+                    <span>Yok</span>
+                </div>
+                <div class="totals-row totals-row--grand">
+                    <span>Toplam</span>
+                    <span>@total.ToPrice()</span>
+                </div>
+            </div>
+
+            <p class="mt-2">
+                @Html.ActionLink("Siparişi Tamamla", "Checkout", "Cart", null,
+                    new { @class = "btn btn--accent btn--block btn--lg" })
+            </p>
+
+            <p class="center small">
+                @Html.ActionLink("Menüye dönüp alışverişe devam et", "Index", "Menu", null, new { @class = "muted" })
+            </p>
+        </aside>
+
+    </div>
+
+    @* ----------------------------------------------------------------------
+       VIEWCOMPONENT — Aynı "Çok Sipariş Edilenler" bileşeni, bu kez sepette
+       farklı bir başlıkla kullanılıyor (Menu/Index sayfasında da var).
+       ---------------------------------------------------------------------- *@
+    @await Component.InvokeAsync("PopularProducts", new { count = 3, title = "Yanına bunlar yakışır" })
+}

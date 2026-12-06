@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><ellipse cx="80" cy="105" rx="44" ry="6" fill="#2B1D16" opacity=".10"/>
+<!-- surahi -->
+<path d="M52 66h56l-4 26a10 10 0 0 1-10 8H66a10 10 0 0 1-10-8z" fill="#DCEAF0" opacity=".85"/>
+<path d="M58 80h44l-2 12a8 8 0 0 1-8 6H68a8 8 0 0 1-8-6z" fill="#4A2F1E"/>
+<path d="M108 72h12a3 3 0 0 1 0 6h-12z" fill="#DCEAF0"/>
+<!-- koni -->
+<path d="M44 28h72l-24 34H68z" fill="#FFFFFF"/>
+<path d="M44 28h72l-3 6H47z" fill="#F1E5D7"/>
+<path d="M56 34h48l-16 22H72z" fill="#C0844E" opacity=".45"/>
+<circle cx="80" cy="66" r="2.6" fill="#4A2F1E"/>
+<circle cx="80" cy="74" r="2" fill="#4A2F1E" opacity=".7"/>
+<path d="M72 18c0-5 5-5 5-10M88 16c0-5 5-5 5-10" fill="none" stroke="#C0844E" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>

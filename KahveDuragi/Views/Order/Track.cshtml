@@ -1,0 +1,152 @@
+﻿@model KahveDuragi.Models.ViewModels.TrackViewModel
+@{
+    ViewData["Title"] = Model.Found ? "Sipariş #" + Model.Order!.Id : "Siparişim";
+
+    var steps = new[]
+    {
+        OrderStatus.Beklemede,
+        OrderStatus.Hazirlaniyor,
+        OrderStatus.Hazir,
+        OrderStatus.TeslimEdildi
+    };
+}
+
+@if (!Model.Found)
+{
+    @* ---------------- Sipariş numarası sorgulama formu ---------------- *@
+    <div class="page-head">
+        <span class="eyebrow">Sipariş takibi</span>
+        <h1>Siparişim nerede?</h1>
+        <p>Sipariş numaranızı girerek siparişinizin hangi aşamada olduğunu görebilirsiniz.</p>
+    </div>
+
+    <div class="panel" style="max-width:520px;">
+        @using (Html.BeginForm("Track", "Order", FormMethod.Get, new { @class = "stack" }))
+        {
+            <div class="field">
+                <label for="id">Sipariş numarası</label>
+                @Html.TextBox("id", Model.SearchedId, new
+                {
+                    @class = "input",
+                    id = "id",
+                    type = "number",
+                    min = "1",
+                    placeholder = "Örn. 3"
+                })
+                <span class="hint">Sipariş numaranızı onay ekranında görmüştünüz.</span>
+            </div>
+
+            <button type="submit" class="btn btn--primary">Siparişi bul</button>
+        }
+
+        <p class="small mt-2 mb-0">
+            @Html.ActionLink("Yeni sipariş vermek için menüye git", "Index", "Menu", null, new { @class = "muted" })
+        </p>
+    </div>
+}
+else
+{
+    var order = Model.Order!;
+    var currentIndex = Array.IndexOf(steps, order.Status);
+    var isCancelled = order.Status == OrderStatus.IptalEdildi;
+
+    <div class="page-head">
+        <span class="eyebrow">Sipariş takibi</span>
+        <h1 class="mb-0">Sipariş #@order.Id</h1>
+        <p>
+            @order.CreatedAt.ToString("dd MMMM yyyy, HH:mm") &middot; @order.LocationText
+        </p>
+    </div>
+
+    <div class="cart-layout">
+
+        <div class="panel">
+            <div class="panel-title">
+                <h2>Durum</h2>
+                @* PARTIAL VIEW — Kitchen sayfasındaki ile aynı etiket *@
+                @await Html.PartialAsync("_OrderStatusBadge", order.Status)
+            </div>
+
+            @if (isCancelled)
+            {
+                <div class="alert alert--error">
+                    <span aria-hidden="true">&#9888;</span>
+                    <span>Bu sipariş iptal edilmiştir. Bilgi için personelimize başvurabilirsiniz.</span>
+                </div>
+            }
+            else
+            {
+                <ul class="timeline">
+                    @for (var i = 0; i < steps.Length; i++)
+                    {
+                        var step = steps[i];
+                        var cls = i < currentIndex ? "is-done" : (i == currentIndex ? "is-current" : "");
+
+                        <li class="@cls">
+                            <span class="tl-dot" aria-hidden="true">@step.ToIcon()</span>
+                            <div class="tl-body">
+                                <div class="tl-title">@step.ToLabel()</div>
+                                <div class="small muted">@step.ToStepDescription()</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(order.Note))
+            {
+                <div class="order-note mt-2">
+                    <strong>Notunuz:</strong> @order.Note
+                </div>
+            }
+        </div>
+
+        <aside class="panel">
+            <h2>Sipariş detayı</h2>
+
+            <div class="totals">
+                @foreach (var item in order.Items)
+                {
+                    <div class="totals-row">
+                        <span>
+                            <span class="order-qty">@item.Quantity×</span>
+                            @item.ProductName
+                        </span>
+                        <span class="nowrap">@item.LineTotal.ToPrice()</span>
+                    </div>
+                }
+
+                <div class="totals-row totals-row--grand">
+                    <span>Toplam</span>
+                    <span>@order.Total.ToPrice()</span>
+                </div>
+            </div>
+
+            <ul class="meta-list">
+                <li><span>Ad Soyad</span><span>@order.CustomerName</span></li>
+                @if (!string.IsNullOrWhiteSpace(order.CustomerPhone))
+                {
+                    <li><span>Telefon</span><span>@order.CustomerPhone</span></li>
+                }
+                <li><span>Konum</span><span>@order.LocationText</span></li>
+                <li>
+                    <span>Ödeme</span>
+                    <span>
+                        @order.PaymentMethod.ToLabel()
+                        <span class="badge @(order.PaymentStatus == PaymentStatus.Odendi ? "badge--paid" : "badge--unpaid")">
+                            @order.PaymentStatus.ToLabel()
+                        </span>
+                    </span>
+                </li>
+            </ul>
+
+            <div class="btn-row no-print">
+                @Html.ActionLink("Durumu yenile", "Track", "Order", new { id = order.Id },
+                    new { @class = "btn btn--ghost btn--sm" })
+                @Html.ActionLink("Yeni sipariş", "Index", "Menu", null,
+                    new { @class = "btn btn--ghost btn--sm" })
+            </div>
+        </aside>
+
+    </div>
+}

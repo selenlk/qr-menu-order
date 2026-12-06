@@ -1,0 +1,125 @@
+﻿@model List<KahveDuragi.Models.Product>
+@{
+    ViewData["Title"] = "Ürün Yönetimi";
+    var categories = ViewBag.Categories as List<KahveDuragi.Models.Category> ?? new List<KahveDuragi.Models.Category>();
+    var selected = ViewBag.SelectedCategoryId as int?;
+    var allLabel = "Tümü (" + Model.Count + ")";
+}
+
+<div class="page-head flex-between">
+    <div>
+        <span class="eyebrow">İşletme paneli</span>
+        <h1 class="mb-0">Ürün Yönetimi</h1>
+        <p>Buradaki ekleme, güncelleme ve silme işlemleri doğrudan SQL Server veritabanında çalışır ve menüye anında yansır.</p>
+    </div>
+
+    @Html.ActionLink("+ Yeni Ürün", "Create", "Product", null, new { @class = "btn btn--accent" })
+</div>
+
+<div class="toolbar">
+    <div class="chips">
+        @Html.ActionLink(allLabel, "Index", "Product", null,
+            new { @class = "chip " + (selected == null ? "is-active" : "") })
+
+        @foreach (var category in categories)
+        {
+            <a class="chip @(selected == category.Id ? "is-active" : "")"
+               href="@Url.Action("Index", "Product", new { kategori = category.Id })">
+                <span aria-hidden="true">@category.Emoji</span>
+                @category.Name
+            </a>
+        }
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <div class="empty-emoji" aria-hidden="true">📋</div>
+        <h3>Ürün bulunmuyor</h3>
+        <p>Bu filtreye uygun ürün yok. Yeni bir ürün ekleyerek başlayabilirsiniz.</p>
+        <p class="mt-2">
+            @Html.ActionLink("Yeni ürün ekle", "Create", "Product", null, new { @class = "btn btn--primary" })
+        </p>
+    </div>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Ürün</th>
+                    <th>Kategori</th>
+                    <th class="num">Fiyat</th>
+                    <th class="num">Süre</th>
+                    <th>Durum</th>
+                    <th class="actions">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="row-product">
+                                <img class="row-illus"
+                                     src="@ProductIllustrations.PathFor(product.Illustration)"
+                                     alt="" aria-hidden="true" loading="lazy" />
+                                <span>
+                                    <strong>@product.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(product.Description))
+                                    {
+                                        <br />
+                                        <span class="small muted">
+                                            @(product.Description.Length > 48
+                                                ? product.Description.Substring(0, 48) + "…"
+                                                : product.Description)
+                                        </span>
+                                    }
+                                </span>
+                            </div>
+                        </td>
+
+                        <td class="nowrap">@product.Category?.Emoji @product.Category?.Name</td>
+
+                        <td class="num nowrap">@product.Price.ToPrice()</td>
+
+                        <td class="num nowrap">@product.PrepMinutes dk</td>
+
+                        <td>
+                            @* Tek tıkla satış durumu değiştirme (hızlı güncelleme) *@
+                            @using (Html.BeginForm("ToggleAvailability", "Product", FormMethod.Post, new { @class = "inline-form" }))
+                            {
+                                @Html.Hidden("id", product.Id)
+                                <button type="submit"
+                                        class="badge @(product.IsAvailable ? "badge--ready" : "badge--cancel")"
+                                        style="border:0;cursor:pointer;font-family:inherit;"
+                                        title="Satış durumunu değiştir">
+                                    @(product.IsAvailable ? "Satışta" : "Tükendi")
+                                </button>
+                            }
+                        </td>
+
+                        <td class="actions">
+                            @Html.ActionLink("Gör", "Detail", "Menu", new { id = product.Id },
+                                new { @class = "btn btn--ghost btn--sm" })
+
+                            @Html.ActionLink("Düzenle", "Edit", "Product", new { id = product.Id },
+                                new { @class = "btn btn--primary btn--sm" })
+
+                            @Html.ActionLink("Sil", "Delete", "Product", new { id = product.Id },
+                                new { @class = "btn btn--danger btn--sm" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="small muted mt-2">
+        Toplam @Model.Count ürün listeleniyor.
+        Satışta olan: @Model.Count(p => p.IsAvailable) &middot;
+        Tükenen: @Model.Count(p => !p.IsAvailable)
+    </p>
+}

@@ -1,0 +1,63 @@
+﻿@model KahveDuragi.Models.Product
+@{
+    ViewData["Title"] = $"Sil: {Model.Name}";
+    var orderCount = ViewBag.OrderCount as int? ?? 0;
+    var confirmText = Model.Name + " ürününü silmek istediğinize emin misiniz?";
+}
+
+<p class="small">
+    @Html.ActionLink("← Ürün yönetimine dön", "Index", "Product", null, new { @class = "muted" })
+</p>
+
+<div class="page-head">
+    <span class="eyebrow">Silme işlemi</span>
+    <h1>Bu ürünü silmek istiyor musunuz?</h1>
+</div>
+
+<div class="panel" style="max-width:620px;">
+
+    <div class="cart-line" style="border-bottom:none;">
+        <img class="row-illus row-illus--lg"
+             src="@ProductIllustrations.PathFor(Model.Illustration)"
+             alt="" aria-hidden="true" />
+        <div class="cart-line-info">
+            <div class="cart-line-name">@Model.Name</div>
+            <div class="small muted">@Model.Category?.Name</div>
+        </div>
+        <div class="price">@Model.Price.ToPrice()</div>
+    </div>
+
+    <ul class="meta-list">
+        <li><span>Açıklama</span><span>@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</span></li>
+        <li><span>Hazırlanma süresi</span><span>@Model.PrepMinutes dakika</span></li>
+        <li><span>Eklenme tarihi</span><span>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span></li>
+        <li><span>Geçmiş siparişlerde</span><span>@orderCount kez sipariş edilmiş</span></li>
+    </ul>
+
+    @if (orderCount > 0)
+    {
+        <div class="alert alert--info">
+            <span aria-hidden="true">ℹ️</span>
+            <span>
+                Bu ürün daha önce sipariş edilmiş. Ürünü silmek geçmiş siparişleri bozmaz:
+                sipariş satırlarında ürünün adı ve o günkü fiyatı ayrıca saklanıyor.
+            </span>
+        </div>
+    }
+
+    <div class="alert alert--error">
+        <span aria-hidden="true">&#9888;</span>
+        <span>Bu işlem geri alınamaz. Ürün menüden tamamen kaldırılır.</span>
+    </div>
+
+    @using (Html.BeginForm("Delete", "Product", FormMethod.Post, new { data_confirm = confirmText }))
+    {
+        @Html.Hidden("id", Model.Id)
+
+        <div class="btn-row">
+            <button type="submit" class="btn btn--danger btn--lg">Evet, sil</button>
+            @Html.ActionLink("Vazgeç", "Index", "Product", null, new { @class = "btn btn--ghost btn--lg" })
+        </div>
+    }
+
+</div>

@@ -1,0 +1,137 @@
+﻿@model KahveDuragi.Models.ViewModels.MenuViewModel
+@{
+    ViewData["Title"] = "Menü";
+
+    // Ürünleri kategorilerine göre grupla (Razor içinde dinamik olarak çizilecek)
+    var groups = Model.Products
+        .GroupBy(p => p.Category?.Name ?? "Diğer")
+        .ToList();
+}
+
+@* ------------------------------- Kapak alanı ------------------------------ *@
+<section class="hero">
+    <div class="hero-body">
+        <span class="hero-eyebrow">Kahve Durağı</span>
+        <h1>Masanızdan sipariş verin</h1>
+        <p>
+            Beğendiğiniz ürünleri sepete ekleyin, siparişinizi masadan onaylayın.
+            Hazır olduğunda size haber veriyoruz — kasada sıra beklemek yok.
+        </p>
+
+        <div class="hero-badges">
+            <span class="hero-badge">@Model.Products.Count ürün</span>
+            <span class="hero-badge">@Model.Categories.Count kategori</span>
+            <span class="hero-badge">Her gün 08.00 – 23.00</span>
+            @if (!string.IsNullOrWhiteSpace(Model.ActiveTableLabel))
+            {
+                <span class="hero-badge hero-badge--on">📍 @Model.ActiveTableLabel</span>
+            }
+        </div>
+    </div>
+
+    <img class="hero-art" src="~/img/products/latte.svg" alt="" aria-hidden="true" />
+    <img class="hero-art hero-art--2" src="~/img/products/croissant.svg" alt="" aria-hidden="true" />
+</section>
+
+@* ----------------------------------------------------------------------
+   QR kod akışı: masa kodu adresten okunur ve Session'da tutulur.
+   Masa seçili değilse nasıl deneneceğini gösteren bilgi kutusu.
+   ---------------------------------------------------------------------- *@
+@if (string.IsNullOrWhiteSpace(Model.ActiveTableLabel))
+{
+    <div class="qr-note">
+        <span aria-hidden="true" style="font-size:1.4rem;">📱</span>
+        <div>
+            <strong>Masanızdaki QR kodu okutun.</strong>
+            Siparişiniz otomatik olarak doğru masaya gider.
+            Denemek için:
+            <a href="@Url.Action("Index", "Menu", new { masa = "C2M5" })"><code>?masa=C2M5</code></a>
+        </div>
+    </div>
+}
+
+@* --------------------------- Arama ve filtreler --------------------------- *@
+<div class="toolbar">
+
+    <div class="chips">
+        @Html.ActionLink("Tümü", "Index", "Menu", null,
+            new { @class = "chip " + (Model.SelectedCategoryId == null ? "is-active" : "") })
+
+        @foreach (var category in Model.Categories)
+        {
+            var isActive = Model.SelectedCategoryId == category.Id;
+            <a class="chip @(isActive ? "is-active" : "")"
+               href="@Url.Action("Index", "Menu", new { kategori = category.Id })">
+                <span aria-hidden="true">@category.Emoji</span>
+                @category.Name
+            </a>
+        }
+    </div>
+
+    @using (Html.BeginForm("Index", "Menu", FormMethod.Get, new { @class = "search-form", role = "search" }))
+    {
+        <label class="sr-only" for="ara">Menüde ara</label>
+        @Html.TextBox("ara", Model.SearchTerm, new
+        {
+            @class = "input",
+            id = "ara",
+            placeholder = "Menüde ara…",
+            type = "search"
+        })
+        <button type="submit" class="btn btn--ghost">Ara</button>
+    }
+</div>
+
+@* ------------------------------ Ürün listesi ------------------------------ *@
+@if (!Model.Products.Any())
+{
+    <div class="empty">
+        <div class="empty-emoji" aria-hidden="true">🔍</div>
+        <h3>Sonuç bulunamadı</h3>
+        <p>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <text>"@Model.SearchTerm" aramanıza uygun bir ürün yok.</text>
+            }
+            else
+            {
+                <text>Bu kategoride henüz ürün bulunmuyor.</text>
+            }
+        </p>
+        <p class="mt-2">
+            @Html.ActionLink("Tüm menüyü gör", "Index", "Menu", null, new { @class = "btn btn--primary" })
+        </p>
+    </div>
+}
+else
+{
+    foreach (var group in groups)
+    {
+        var first = group.First();
+
+        <section class="category-block">
+            <div class="category-head">
+                <span aria-hidden="true" style="font-size:1.3rem;">@first.Category?.Emoji</span>
+                <h2>@group.Key</h2>
+                <span class="category-count">@group.Count() ürün</span>
+            </div>
+
+            <div class="product-grid">
+                @foreach (var product in group)
+                {
+                    @* PARTIAL VIEW kullanımı *@
+                    @await Html.PartialAsync("_ProductCard", product)
+                }
+            </div>
+        </section>
+    }
+}
+
+@* ----------------------------------------------------------------------
+   VIEWCOMPONENT — "Çok Sipariş Edilenler".
+   Aynı bileşen Views/Cart/Index.cshtml sayfasında da kullanılıyor.
+   ---------------------------------------------------------------------- *@
+@if (string.IsNullOrWhiteSpace(Model.SearchTerm) && Model.SelectedCategoryId == null)
+{
+    @await Component.InvokeAsync("PopularProducts", new { count = 3, title = "Çok Sipariş Edilenler" })
+}

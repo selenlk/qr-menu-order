@@ -1,0 +1,100 @@
+﻿@{
+    // Aktif menü bağlantısını işaretlemek için mevcut controller adı
+    var cc = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Kahve Durağı — QR kod ile masadan sipariş verin." />
+    <meta name="theme-color" content="#2b1d16" />
+
+    <title>@ViewData["Title"] · Kahve Durağı</title>
+
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@@400;500;600;700&display=swap" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="wrap">
+
+            <div class="header-top">
+                <a class="brand" href="@Url.Action("Index", "Menu")">
+                    <span class="brand-mark">&#9749;</span>
+                    <span class="brand-text">
+                        <span class="brand-name">Kahve Durağı</span>
+                        <span class="brand-sub">QR ile sipariş</span>
+                    </span>
+                </a>
+
+                @* ----------------------------------------------------------------
+                   VIEWCOMPONENT — Sepet / masa özeti.
+                   _Layout içinde çağrıldığı için sitenin HER sayfasında görünür.
+                   ---------------------------------------------------------------- *@
+                @await Component.InvokeAsync("CartSummary")
+            </div>
+
+            <nav class="site-nav" aria-label="Site gezinmesi">
+                @Html.ActionLink("Menü", "Index", "Menu", null,
+                    new { @class = "nav-link " + (cc == "Menu" ? "is-active" : "") })
+
+                @Html.ActionLink("Sepetim", "Index", "Cart", null,
+                    new { @class = "nav-link " + (cc == "Cart" ? "is-active" : "") })
+
+                @Html.ActionLink("Siparişim", "Track", "Order", null,
+                    new { @class = "nav-link " + (cc == "Order" ? "is-active" : "") })
+
+                <span class="nav-sep" aria-hidden="true"></span>
+
+                @Html.ActionLink("Mutfak Ekranı", "Kitchen", "Order", null,
+                    new { @class = "nav-link" })
+
+                @Html.ActionLink("Ürün Yönetimi", "Index", "Product", null,
+                    new { @class = "nav-link " + (cc == "Product" ? "is-active" : "") })
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="site-main">
+        <div class="wrap">
+
+            @* TempData ile taşınan bildirimler *@
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert--success" role="status">
+                    <span aria-hidden="true">&#10003;</span>
+                    <span>@TempData["Success"]</span>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert--error" role="alert">
+                    <span aria-hidden="true">&#9888;</span>
+                    <span>@TempData["Error"]</span>
+                </div>
+            }
+
+            @RenderBody()
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <span>&copy; @DateTime.Now.Year Kahve Durağı</span>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

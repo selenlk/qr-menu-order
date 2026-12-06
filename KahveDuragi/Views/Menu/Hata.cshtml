@@ -1,0 +1,12 @@
+﻿@{
+    ViewData["Title"] = "Bir şeyler ters gitti";
+}
+
+<div class="empty">
+    <div class="empty-emoji" aria-hidden="true">☕</div>
+    <h3>Bir şeyler ters gitti</h3>
+    <p>Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin; sorun sürerse personelimize haber verin.</p>
+    <p class="mt-2">
+        @Html.ActionLink("Menüye dön", "Index", "Menu", null, new { @class = "btn btn--primary" })
+    </p>
+</div>

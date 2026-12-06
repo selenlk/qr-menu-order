@@ -1,0 +1,16 @@
+﻿@model KahveDuragi.Models.OrderStatus
+@*
+    PARTIAL VIEW 2 — Sipariş durumu etiketi
+    ---------------------------------------------------------------------------
+    İki farklı sayfada kullanılır:
+      1) Views/Order/Kitchen.cshtml  (mutfak ekranı — her sipariş kartında)
+      2) Views/Order/Track.cshtml    (müşterinin sipariş takip ekranı)
+
+    Durum rengi ve simgesi tek yerde tanımlı olduğu için iki ekran arasında
+    görünüm farkı oluşmaz.
+*@
+
+<span class="@Model.ToCssClass()">
+    <span aria-hidden="true">@Model.ToIcon()</span>
+    @Model.ToLabel()
+</span>
